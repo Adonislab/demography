@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scénario
 
-## Getting Started
+Studio de création de vidéos text-to-video avec Next.js et le modèle officiel PixVerse V6 sur Replicate.
 
-First, run the development server:
+## Démarrer
+
+Prérequis : Node.js 20.9 ou supérieur.
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Créez un jeton sur [Replicate](https://replicate.com/account/api-tokens), puis remplacez la valeur d'exemple dans `.env.local` :
+
+```dotenv
+REPLICATE_API_TOKEN=r8_...
+```
+
+Ne préfixez pas ce secret avec `NEXT_PUBLIC_` et ne le partagez jamais. `.env.local` est ignoré par Git. En hébergement, configurez le jeton dans le gestionnaire de secrets du fournisseur.
+
+Lancez l'application :
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrez [http://localhost:3000](http://localhost:3000). La génération et le suivi passent par les routes serveur `/api/predictions`; le navigateur ne reçoit jamais le jeton Replicate.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Modèle
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+L'application utilise `pixverse/pixverse-v6` et prend en charge :
 
-## Learn More
+- texte vers vidéo, image vers vidéo et transition entre une première et une dernière image ;
+- formats 16:9, 9:16 et 1:1, durées 5, 8, 10 et 15 secondes, résolutions 360p à 1080p ;
+- graine facultative, prompt négatif, audio généré et génération multi-plans (sauf pour les transitions).
 
-To learn more about Next.js, take a look at the following resources:
+Les images doivent être accessibles publiquement par Replicate. L'interface n'affiche pas d'estimation de prix ; les exécutions restent facturées par Replicate selon son tarif courant.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Mise en production
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le jeton reste côté serveur, mais l'API de création est facturable et cette base ne comprend pas de comptes utilisateurs, de quotas ni de limitation de débit. Avant d'ouvrir l'application au public, protégez la création par une authentification et une limitation de débit/quota par utilisateur. Configurez également le jeton Replicate comme secret côté hébergeur et surveillez vos dépenses.
